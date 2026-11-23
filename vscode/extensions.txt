@@ -56,7 +56,6 @@ ms-vscode.vscode-speech
 ms-vscode.wordcount
 redhat.vscode-xml
 redhat.vscode-yaml
-reditorsupport.r
 reditorsupport.r-syntax
 ryuta46.multi-command
 svelte.svelte-vscode
