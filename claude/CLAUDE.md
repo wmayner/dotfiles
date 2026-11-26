@@ -22,15 +22,6 @@ Give every time Will reads in Pacific Time (America/Los_Angeles), marked PT, for
 ## To-dos
 - Will's to-dos live in one Workflowy bullet, `Tasks` ("wf" means Workflowy). When he asks to add, review or tick off a to-do, use the `todos` skill. When something that would go on a calendar or planner comes up (a deadline, an application, a trip to arrange, an appointment to make, a dated commitment), offer in one line to add it; the skill says what qualifies. Don't add to-dos he hasn't agreed to.
 
-## Scientific methodology
-Will's work often involves scientific investigation.
-- Use paired tests when data is naturally paired (shared initialization, same subjects, etc.).
-- Run controls that test the most obvious alternative explanation, not just the hypothesis.
-- Prefer Bayes factors to p-values where appropriate. State the prior on effect size under the alternative, and check that the conclusion survives a different reasonable prior.
-- Report an inconclusive result as inconclusive.
-- Disentangle confounds with targeted control experiments rather than leaving them as caveats.
-- Wrong predictions are valuable. Design experiments to test predictions, then explain surprises.
-
 ### Faithful implementation of methods
 When using or implementing methods from prior work, don't use stand-ins, proxies, or approximations that are cheaper or easier to use unless you've been given explicit permission. If you think that doing so is advisable, stop and explain why, to surface the issue early. Be faithful to the literature and prior work on the topic. It wastes time, money, and most importantly, Will's attention, to run an experiment only for Will to discover later that it was using a different method.
 
