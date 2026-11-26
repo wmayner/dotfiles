@@ -32,9 +32,24 @@
         "repo": "wmayner/claude-plugins-private"
       },
       "autoUpdate": true
+    },
+    "wmayner": {
+      "source": {
+        "source": "github",
+        "repo": "wmayner/claude-plugins"
+      },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
-    "will-infra@wmayner-private": true
+    "will-infra@wmayner-private": true,
+    "better-figures@wmayner": true,
+    "git-workflow@wmayner": true,
+    "glance@wmayner": true,
+    "iit-expert@wmayner": true,
+    "paper-reader@wmayner": true,
+    "prepare-compact@wmayner": true,
+    "todos@wmayner": true,
+    "vastai@wmayner": true
   }
 }
