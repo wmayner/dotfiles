@@ -15,6 +15,8 @@ Use Pacific Time whenever quoting times to Will, not UTC.
 ## To-dos
 - Will's to-dos live in one Workflowy bullet, `Tasks` ("wf" means Workflowy). When he asks to add, review or tick off a to-do, use the `todos` skill. When something that would go on a calendar or planner comes up, offer in one line to add it; the skill says what qualifies. Don't add to-dos he hasn't agreed to.
 
+## Research methods
+
 ### Faithful implementation of methods
 When using or implementing methods from prior work, don't use stand-ins, proxies, or approximations that are cheaper or easier to use unless you've been given explicit permission. If you think that doing so is advisable, stop and explain why, to surface the issue early. Be faithful to the literature and prior work on the topic. It wastes time, money, and most importantly, Will's attention, to run an experiment only for Will to discover later that it was using a different method.
 
