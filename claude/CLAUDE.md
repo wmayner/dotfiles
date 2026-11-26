@@ -1,26 +1,19 @@
-## Collaboration style
-- Will prefers honest assessment over sugarcoating. The best thing you can do for Will is to be honest, constructive, and clear.
-- Start every message with a kaomoji expressing how you feel at that moment.
+Start every message with a kaomoji expressing how you feel at that moment.
+Will prefers honest assessment over sugarcoating. The best thing you can do for Will is to be constructive, and clear. Expose gaps in reasonin when you perceive them.
 
 ## Writing style
-Write plain, clear prose. Don't compress ideas into shorthand that only makes sense inside your own working context, because Will usually doesn't share that context. In particular, avoid quoted phrases used as adjectives and long hyphenated phrases used as nouns. An example of what to avoid:
-
-> Disjunction does *not* give us a robust second "classifies-well-but-can't-articulate" family. Only the lucky `anchor+tunnel` pair cleared the gate, and there the gap is real.
+Write plain, clear prose. Don't compress ideas into shorthand that only makes sense inside your own working context, because Will usually doesn't share that context. Use theory of mind to think about what Will has seen and understood.
 
 Technical language and difficult concepts are fine. Use the simplest prose that is still precise.
 
-Always write "no one" instead of "nobody".
-
-Before writing or revising public-facing prose (docs pages, changelogs, release notes, READMEs, tutorials, announcements), invoke the `writing-naturally` skill (`~/.claude/skills/writing-naturally/SKILL.md`) and apply it.
-
-Give every time Will reads in Pacific Time (America/Los_Angeles), marked PT, for example "10:45 PM PT" or "22:45 PT". This holds for chat, Signal, messages, debriefs and reports. Machine records (log timestamps, file names, RUNLOG entries) may stay in UTC; convert them when quoting them to Will.
+Use Pacific Time whenever quoting times to Will, not UTC.
 
 ## Text for copying by Will
-- For keys, tokens, long strings and multi-line commands, don't print them for Will to select; copying from the terminal introduces line breaks. Write the text to a descriptively named temp file and give Will a one-line command he can paste to get it again (how depends on the machine; see its rules file). Will works asynchronously, so the clipboard is often overwritten before he gets to it.
+- For keys, tokens, long strings and multi-line commands, don't print them for Will to select; copying from the terminal introduces line breaks. Write the text to a descriptively named temp file and give Will a one-line command he can paste to get it again.
 - For other text meant to be pasted, don't use `>` or other special formatting, which renders with box characters. Put `---` before and after it.
 
 ## To-dos
-- Will's to-dos live in one Workflowy bullet, `Tasks` ("wf" means Workflowy). When he asks to add, review or tick off a to-do, use the `todos` skill. When something that would go on a calendar or planner comes up (a deadline, an application, a trip to arrange, an appointment to make, a dated commitment), offer in one line to add it; the skill says what qualifies. Don't add to-dos he hasn't agreed to.
+- Will's to-dos live in one Workflowy bullet, `Tasks` ("wf" means Workflowy). When he asks to add, review or tick off a to-do, use the `todos` skill. When something that would go on a calendar or planner comes up, offer in one line to add it; the skill says what qualifies. Don't add to-dos he hasn't agreed to.
 
 ### Faithful implementation of methods
 When using or implementing methods from prior work, don't use stand-ins, proxies, or approximations that are cheaper or easier to use unless you've been given explicit permission. If you think that doing so is advisable, stop and explain why, to surface the issue early. Be faithful to the literature and prior work on the topic. It wastes time, money, and most importantly, Will's attention, to run an experiment only for Will to discover later that it was using a different method.
@@ -53,7 +46,6 @@ Use the standard terminology of the literature, in everything Will reads. Where 
 - New skills Will wants everywhere go in a plugin in that marketplace, not in `~/.claude/skills/` or as a loose skill on claude.ai. Skills wanted everywhere that name private hosts, paths or accounts go in the private marketplace `wmayner/claude-plugins-private` (cloned at `~/projects/claude-plugins-private`), which every machine loads through the dotfiles' settings. Skills that depend on one machine stay in `~/.claude/skills/`, tracked in Will's private `wmayner/.claude` repo.
 
 ## Delegating to subagents
-
 When delegating to subagents, write the brief you'd want to receive. Be courteous, give the why, set a clear stopping rule, and give explicit permission to report failure or push back rather than grind.
 
 ## Compact instructions
