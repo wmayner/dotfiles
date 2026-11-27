@@ -46,10 +46,16 @@
     "better-figures@wmayner": true,
     "git-workflow@wmayner": true,
     "glance@wmayner": true,
-    "iit-expert@wmayner": true,
-    "paper-reader@wmayner": true,
+    "iit-expert@wmayner": false,
+    "paper-reader@wmayner": false,
     "prepare-compact@wmayner": true,
     "todos@wmayner": true,
-    "vastai@wmayner": true
+    "vastai@wmayner": false,
+    "superpowers@claude-plugins-official": false
+  },
+  "skillOverrides": {
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:xlsx": "off"
   }
 }

@@ -54,7 +54,7 @@
     "frontend-design@claude-plugins-official": false,
     "playwright@claude-plugins-official": false,
     "pyright-lsp@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": false,
     "figma@claude-plugins-official": false,
     "debrief@alignment-hive": true,
     "hive@alignment-hive": true,
@@ -68,11 +68,11 @@
     "figma@synced": false,
     "cowork-plugin-management@synced": false,
     "git-workflow@wmayner": true,
-    "vastai@wmayner": true,
-    "paper-reader@wmayner": true,
+    "vastai@wmayner": false,
+    "paper-reader@wmayner": false,
     "prepare-compact@wmayner": true,
     "glance@wmayner": true,
-    "iit-expert@wmayner": true,
+    "iit-expert@wmayner": false,
     "better-figures@wmayner": true
   },
   "env": {
