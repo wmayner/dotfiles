@@ -241,7 +241,10 @@
         "ms-python.python",
         "ms-toolsai.jupyter",
         "charliermarsh.ruff",
-        "anthropic.claude-code"
+        "anthropic.claude-code",
+        // PDFs open in LaTeX Workshop's viewer (workbench.editorAssociations above), and in a remote
+        // window that viewer runs on the server, so without this, remote PDFs don't open at all.
+        "james-yu.latex-workshop"
     ],
     "git.detectWorktrees": true,
     // "ruff.format.preview": true
