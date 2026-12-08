@@ -392,11 +392,18 @@ alias haiku="claude --model haiku"
 # Run claude as another account, whose config lives in ~/.claude-N. Extra args
 # pass through, e.g.  c2 --resume  or  c3 --model opus. Refuses to run when the
 # directory is missing, since claude would otherwise start a fresh, logged-out one.
+# If the private dotfiles define claude_slot_token, it is asked for a token to use
+# instead of the folder's own sign-in (it prints nothing while that sign-in is good).
 cn() {
-  local dir=$HOME/.claude-$1
+  local dir=$HOME/.claude-$1 token
   [[ -d $dir ]] || { echo "cn: no $dir on this machine" >&2; return 1; }
   shift
-  CLAUDE_CONFIG_DIR=$dir claude "$@"
+  (( $+functions[claude_slot_token] )) && token=$(claude_slot_token $dir)
+  if [[ -n $token ]]; then
+    CLAUDE_CONFIG_DIR=$dir CLAUDE_CODE_OAUTH_TOKEN=$token claude "$@"
+  else
+    CLAUDE_CONFIG_DIR=$dir claude "$@"
+  fi
 }
 c2() { cn 2 "$@"; }
 c3() { cn 3 "$@"; }
