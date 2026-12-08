@@ -1,0 +1,181 @@
+#!/bin/zsh
+#
+# Opens what was Cmd-clicked in iTerm2: a file in VS Code at its line, a folder
+# or a non-text file in its default app, a URL in the browser. It also works when
+# the session is an ssh connection: it finds the file on the remote host and
+# opens it there through VS Code's Remote-SSH. Relative paths, such as the
+# src/foo.py:42 links agents print, are looked up in the working directories of
+# the tmux panes on that host, so they work from tmux too.
+#
+# iTerm2 runs it on every Cmd-click, from Settings > Profiles > Advanced >
+# Semantic History, set to "Always run command..." with
+#   $HOME/dotfiles/bin/iterm-cmd-click --pid=\(jobPid) --path=\1 --before=\3 --after=\4 --cwd=\5
+# iTerm quotes \1 to \5 for the shell. \(jobPid) is the session's foreground
+# process, which is ssh when the session is a remote one. With this setting iTerm
+# drops the line number (\2), so it is read from the text around the click.
+#
+# Each click is logged to ~/Library/Logs/iterm-cmd-click.log.
+
+logf=$HOME/Library/Logs/iterm-cmd-click.log
+log() {
+  local big=( $logf(NLk+200) )
+  (( $#big )) && mv -f $logf $logf.old
+  print -r -- "$(date '+%F %T') $*" >> $logf
+}
+
+local pid= raw= before= after= cwd=
+for arg; do
+  case $arg in
+    --pid=*) pid=${arg#*=} ;;
+    --path=*) raw=${arg#*=} ;;
+    --before=*) before=${arg#*=} ;;
+    --after=*) after=${arg#*=} ;;
+    --cwd=*) cwd=${arg#*=} ;;
+  esac
+done
+
+code=$(command -v code) || code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+
+# A URL, as iTerm's smart selection found it (it keeps parentheses and the like
+# that the path rules below would cut).
+if [[ $raw =~ '^[A-Za-z][A-Za-z0-9+.-]*://' && $raw != file://* ]]; then
+  log "url $raw"
+  open -- "$raw"
+  exit
+fi
+
+# The clicked word: the run of characters around the click that can be part of a
+# path, ending at a space, a quote, a bracket or a backtick.
+delim='[][:space:]`"'\''(){}<>|,;]'
+head_part=${before##*${~delim}}
+tail_part=${after%%${~delim}*}
+rest=${after:${#tail_part}}
+token=$head_part$tail_part
+token=${token#@}                      # Claude Code's @path mentions
+token=${token#file://}
+while [[ $token == *[.:!?] ]]; do token=${token%?}; done
+
+# Split off a line and column: path:12, path:12:5, path:12-20, path#L12.
+# Returns the path in REPLY and sets line and col when there are some.
+local line= col=
+split_line() {
+  local s=$1
+  if [[ $s =~ '^(.+)#L([0-9]+)(-L?[0-9]+)?$' ]]; then
+    REPLY=$match[1]; [[ -z $line ]] && line=$match[2]
+  elif [[ $s =~ '^(.+):([0-9]+):([0-9]+)$' ]]; then
+    REPLY=$match[1]; [[ -z $line ]] && line=$match[2] col=$match[3]
+  elif [[ $s =~ '^(.+):([0-9]+)(-[0-9]+)?$' ]]; then
+    REPLY=$match[1]; [[ -z $line ]] && line=$match[2]
+  else
+    REPLY=$s
+  fi
+}
+split_line "$token"; cand1=$REPLY
+split_line "$raw"; cand2=$REPLY
+# A Python traceback: File "x.py", line 12
+[[ -z $line && $rest =~ '^"?, line ([0-9]+)' ]] && line=$match[1]
+[[ $cand2 == $cand1 ]] && cand2=
+
+# Is the session an ssh connection? Then its destination is the first argument
+# that is neither an option nor an option's value, and the remote command may
+# name the tmux session (tmux new -s NAME, tmux attach -t NAME).
+local host= sess=
+if [[ $pid == <-> ]]; then
+  local -a args=( ${=$(ps -o args= -p $pid 2>/dev/null)} )
+  if [[ ${args[1]:t} == ssh ]]; then
+    local -a with_value=(B b c D E e F I i J L l m O o P p Q R S W w)
+    local i=2 a j
+    while (( i <= $#args )); do
+      a=$args[i]
+      if [[ $a == -- ]]; then (( i++ )); break
+      elif [[ $a == -?* ]]; then
+        # A cluster such as -tt or -oFoo=bar: a letter that takes a value takes
+        # the rest of the word, or the next word when it ends the word.
+        for (( j = 2; j <= $#a; j++ )); do
+          if (( $with_value[(Ie)$a[j]] )); then
+            (( j == $#a )) && (( i++ ))
+            break
+          fi
+        done
+        (( i++ ))
+      else
+        break
+      fi
+    done
+    host=${args[i]#ssh://}
+    local -a remote_cmd=( $args[i+1,-1] )
+    if (( ${remote_cmd[(I)*tmux]} )); then
+      for (( j = 1; j < $#remote_cmd; j++ )); do
+        [[ $remote_cmd[j] == -[st] ]] && sess=$remote_cmd[j+1]
+      done
+    fi
+  fi
+fi
+
+# Finds the first candidate path that exists, run with sh on the machine that has
+# the file: sh -s -- TMUX_SESSION FIRST_DIR PATH... Relative paths are tried in
+# FIRST_DIR, then in the working directory of the active pane of the named tmux
+# session, then of the sessions with the most recently active clients, then of
+# every pane, then in the home folder. Prints "d" or "f", a tab, and the path.
+resolver=$(cat <<'RESOLVER'
+sess=$1 first=$2; shift 2
+found() {
+  if [ -d "$1" ]; then printf 'd\t%s\n' "$1"; else printf 'f\t%s\n' "$1"; fi
+  exit 0
+}
+tm=tmux
+for t in "$HOME/.pixi/bin/tmux" /opt/homebrew/bin/tmux /usr/local/bin/tmux; do
+  if [ -x "$t" ]; then tm=$t; break; fi
+done
+dirs=
+for p in "$@"; do
+  [ -n "$p" ] || continue
+  case $p in "~") p=$HOME ;; "~/"*) p=$HOME/${p#"~/"} ;; esac
+  case $p in
+    /*) [ -e "$p" ] && found "$p" ;;
+    *)
+      [ -n "$dirs" ] || dirs=$({
+        [ -n "$first" ] && printf '%s\n' "$first"
+        [ -n "$sess" ] && "$tm" display-message -p -t "=$sess:" '#{pane_current_path}'
+        "$tm" list-clients -F '#{client_activity} #{client_session}' | sort -rn |
+          while read -r _ s; do "$tm" display-message -p -t "=$s:" '#{pane_current_path}'; done
+        "$tm" list-panes -a -F '#{pane_current_path}'
+        printf '%s\n' "$HOME"
+      } 2>/dev/null)
+      while IFS= read -r d; do
+        [ -n "$d" ] && [ -e "$d/$p" ] && found "$d/$p"
+      done <<DIRS
+$dirs
+DIRS
+      ;;
+  esac
+done
+exit 1
+RESOLVER
+)
+
+if [[ -n $host ]]; then
+  out=$(ssh -o BatchMode=yes -o ConnectTimeout=15 $host \
+    "sh -s -- ${(qq)sess} '' ${(qq)cand1} ${(qq)cand2}" <<<"$resolver" 2>>$logf)
+else
+  out=$(sh -s -- "" "$cwd" "$cand1" "$cand2" <<<"$resolver")
+fi
+kind=${out%%$'\t'*} target=${out#*$'\t'}
+if [[ -z $out ]]; then
+  log "not found${host:+ on $host}: ${(q)token} (raw ${(q)raw})"
+  exit
+fi
+loc=$target${line:+:$line}${col:+:$col}
+log "open${host:+ on $host} $kind $loc"
+
+if [[ -n $host ]]; then
+  if [[ $kind == d ]]; then
+    "$code" --remote "ssh-remote+$host" "$target"
+  else
+    "$code" --remote "ssh-remote+$host" -g "$loc"
+  fi
+elif [[ $kind == d || $(file -b --mime-encoding "$target") == binary ]]; then
+  open -- "$target"
+else
+  "$code" -g "$loc"
+fi
