@@ -406,5 +406,15 @@
         "key": "cmd+shift+v",
         "command": "workbench.action.reopenWithEditor",
         "when": "editorLangId == 'markdown' && !notebookEditorFocused || activeCustomEditorId == 'vscode.markdown.preview.editor'"
+    },
+    // cmd+0 resets zoom, as in browsers. On macOS VS Code binds Reset Zoom to
+    // cmd+numpad0 and gives cmd+0 to "Focus into Primary Side Bar".
+    {
+        "key": "cmd+0",
+        "command": "-workbench.action.focusSideBar"
+    },
+    {
+        "key": "cmd+0",
+        "command": "workbench.action.zoomReset"
     }
 ]
