@@ -149,7 +149,8 @@ fi
 # the file: sh -s -- TMUX_SESSION FIRST_DIR PATH... Relative paths are tried in
 # FIRST_DIR, then in the working directory of the active pane of the named tmux
 # session, then of the sessions with the most recently active clients, then of
-# every pane, then in the home folder. Prints "d" or "f", a tab, and the path.
+# every pane, then in the home folder, and last searched for below the first of
+# those directories. Prints "d" or "f", a tab, and the path.
 resolver=$(cat <<'RESOLVER'
 sess=$1 first=$2; shift 2
 found() {
@@ -183,6 +184,22 @@ DIRS
       ;;
   esac
 done
+# Not at any of those paths. Agents often give only a file's name, under a
+# heading or after naming its folder earlier (`march-debrief.md`), so look for
+# it below the first directory, unless that is the home folder, which is too big
+# to search. When several files match, take the most recently modified.
+for p in "$@"; do
+  case $p in ""|/*|"~"*) continue ;; esac
+  p=${p%/}
+  top=$(printf '%s\n' "$dirs" | sed -n 1p)
+  [ -n "$top" ] && [ "$top" != "$HOME" ] || exit 1
+  case $p in */*) test=-path pat="*/$p" ;; *) test=-name pat=$p ;; esac
+  hit=$(find "$top" -maxdepth 8 \( -name .git -o -name node_modules -o -name .venv \
+      -o -name .pixi -o -name __pycache__ \) -prune -o $test "$pat" -exec ls -td {} + \
+      2>/dev/null | sed -n 1p)
+  [ -n "$hit" ] && found "$hit"
+  exit 1
+done
 exit 1
 RESOLVER
 )
@@ -195,7 +212,7 @@ else
 fi
 kind=${out%%$'\t'*} target=${out#*$'\t'}
 if [[ -z $out ]]; then
-  log "not found${host:+ on $host}: ${(q)token} (raw ${(q)raw})"
+  log "not found${host:+ on $host}: ${(q)token} (raw ${(q)raw}${cwd:+, cwd ${(q)cwd}})"
   exit
 fi
 loc=$target${line:+:$line}${col:+:$col}
