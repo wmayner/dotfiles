@@ -423,6 +423,26 @@ xn() {
   CODEX_HOME=$dir codex "$@"
 }
 x2() { xn 2 "$@"; }
+# Antigravity CLI (agy), for the Google AI Pro plan. Each session gets Vim editing
+# that opens in Insert mode, where Enter sends, as in Claude Code's Vim mode. It is
+# passed with --settings, not saved in settings.json, which on tononi-1 the Gemini
+# agents share. Where remote/xclip stands in for xclip, ctrl+v pastes the Mac's
+# clipboard image as it does in Claude Code. agy needs two changes for that. Over
+# SSH it reads the clipboard (with xclip) only when DISPLAY is set, so it gets a
+# DISPLAY that names no X server; the commands it runs see that DISPLAY too. And
+# with LC_TERMINAL=iTerm2 it asks iTerm2 for a file upload instead, which tmux
+# blocks, so LC_TERMINAL is left out. Subcommands (agy usage, agy update) run
+# unchanged. The private dotfiles set AGY_BIN where agy is not on PATH.
+agy() {
+  local bin=${AGY_BIN:-agy}
+  if [[ -n $1 && $1 != -* ]]; then command $bin "$@"; return; fi
+  local -a vars=()
+  if [[ ${${:-$HOME/.local/bin/xclip}:A} == ${DOTFILES:A}/remote/xclip ]]; then
+    vars=(-u LC_TERMINAL -u LC_TERMINAL_VERSION)
+    [[ -z $DISPLAY$WAYLAND_DISPLAY ]] && vars+=(DISPLAY=:no-x-server)
+  fi
+  command env $vars $bin --settings '{"editorMode":"vim","vimInsertFirst":true}' "$@"
+}
 dlrecent() { eza --sort=modified --reverse ~/Downloads/ | head -1 | xargs -I {} echo ~/Downloads/"{}"; }
 
 # -----------------------------------------------------------------------------
