@@ -1,27 +1,51 @@
 #!/bin/zsh
 #
-# Serves the clipboard image to remote machines, so Claude Code there can paste
-# it with ctrl+v. launchd runs this once per connection to the socket in
+# Serves the clipboard image to remote machines, so Claude Code and agy there can
+# paste it with ctrl+v. launchd runs this once per connection to the socket in
 # macos/com.wmayner.clip-serve.plist, with the connection as stdin and stdout;
 # bin/clip-forward forwards that socket over ssh, and remote/xclip asks:
 #   ping     answers "pong"
 #   targets  answers "image/png" if the clipboard holds an image
 #   png      answers the image as PNG
-# It serves only images, never text, so the remote can't read copied passwords.
+# A file copied in Finder puts the file's icon on the clipboard as image data
+# beside a link to the file, so when the clipboard holds file links this reads
+# the first image file among them and ignores the image data. Files that aren't
+# images give no image.
+# It serves only images, re-encoded as PNG, never text or other files, so the
+# remote can't read copied passwords.
 exec 2>/dev/null  # stderr is the connection too
 read -r req
 case $req in
   ping) echo pong ;;
   targets|png) osascript -l JavaScript -e '
     ObjC.import("AppKit");
+    function asPng(data) {
+      const rep = data.isNil() ? data : $.NSBitmapImageRep.imageRepWithData(data);
+      return rep.isNil() ? rep : rep.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $());
+    }
+    function isImageFile(url) {  // a bitmap format AppKit reads (PNG, JPEG, HEIC, TIFF, GIF...)
+      const type = url.resourceValuesForKeysError($([$.NSURLTypeIdentifierKey]), null).objectForKey($.NSURLTypeIdentifierKey);
+      return !type.isNil() && $.NSBitmapImageRep.imageTypes.containsObject(type);
+    }
     function run(argv) {
+      const want = argv[0];
       const pb = $.NSPasteboard.generalPasteboard;
-      let png = pb.dataForType("public.png");
-      const tiff = pb.dataForType("public.tiff");
-      if (png.isNil() && !tiff.isNil())
-        png = $.NSBitmapImageRep.imageRepWithData(tiff).representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $());
+      const urls = pb.readObjectsForClassesOptions($([$.NSURL]), $({NSPasteboardURLReadingFileURLsOnlyKey: true}));
+      let png = $();
+      if (!urls.isNil() && urls.count > 0) {
+        for (let i = 0; i < urls.count && png.isNil(); i++) {
+          const url = urls.objectAtIndex(i);
+          if (!isImageFile(url)) continue;
+          if (want === "targets") return "image/png";
+          const image = $.NSImage.alloc.initWithContentsOfURL(url);
+          if (!image.isNil()) png = asPng(image.TIFFRepresentation);
+        }
+      } else {
+        png = pb.dataForType("public.png");
+        if (png.isNil()) png = asPng(pb.dataForType("public.tiff"));
+      }
       if (png.isNil()) return;
-      if (argv[0] === "targets") return "image/png";
+      if (want === "targets") return "image/png";
       $.NSFileHandle.fileHandleWithStandardOutput.writeData(png);
     }' "$req" ;;
 esac
