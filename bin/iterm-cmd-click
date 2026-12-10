@@ -17,8 +17,8 @@
 # A click on a hyperlink (OSC 8), such as the links agy prints, doesn't go to
 # Semantic History: iTerm opens the link itself, so it would look for a file://
 # link to a file on the remote host on the Mac. To send those clicks here too,
-# Settings > Advanced > "Command to run when opening a clicked URL"
-# (urlHandlerCommand) is set to these three lines:
+# Settings > Advanced > "Command to run when opening a clicked URL" (the key
+# UrlHandlerCommand in com.googlecode.iterm2) is set to these three lines:
 #   "$HOME/dotfiles/bin/iterm-cmd-click" --pid=\(jobPid) --background=\(background) --url-stdin <<'URL'
 #   \(url)
 #   URL
