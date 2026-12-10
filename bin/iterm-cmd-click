@@ -14,6 +14,19 @@
 # process, which is ssh when the session is a remote one. With this setting iTerm
 # drops the line number (\2), so it is read from the text around the click.
 #
+# A click on a hyperlink (OSC 8), such as the links agy prints, doesn't go to
+# Semantic History: iTerm opens the link itself, so it would look for a file://
+# link to a file on the remote host on the Mac. To send those clicks here too,
+# Settings > Advanced > "Command to run when opening a clicked URL"
+# (urlHandlerCommand) is set to these three lines:
+#   "$HOME/dotfiles/bin/iterm-cmd-click" --pid=\(jobPid) --background=\(background) --url-stdin <<'URL'
+#   \(url)
+#   URL
+# iTerm runs it for every clicked hyperlink, web links too. It doesn't quote
+# \(url) for the shell, and a URL can hold $, ( and ', so the URL comes on stdin
+# through a quoted here-document; no URL holds a line break, so none can end it
+# early.
+#
 # Each click is logged to ~/Library/Logs/iterm-cmd-click.log.
 
 logf=$HOME/Library/Logs/iterm-cmd-click.log
@@ -23,7 +36,7 @@ log() {
   print -r -- "$(date '+%F %T') $*" >> $logf
 }
 
-local pid= raw= before= after= cwd=
+local pid= raw= before= after= cwd= url= bg=0
 for arg; do
   case $arg in
     --pid=*) pid=${arg#*=} ;;
@@ -31,33 +44,53 @@ for arg; do
     --before=*) before=${arg#*=} ;;
     --after=*) after=${arg#*=} ;;
     --cwd=*) cwd=${arg#*=} ;;
+    --background=*) bg=${arg#*=} ;;
+    --url-stdin) IFS= read -r url ;;
   esac
 done
 
 code=$(command -v code) || code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 
-# A URL, as iTerm's smart selection found it (it keeps parentheses and the like
-# that the path rules below would cut).
-if [[ $raw =~ '^[A-Za-z][A-Za-z0-9+.-]*://' && $raw != file://* ]]; then
-  log "url $raw"
-  open -- "$raw"
-  exit
-fi
+local token= rest= line= col=
+if [[ -n $url ]]; then
+  # A clicked hyperlink. One to a file is opened below like a clicked path, on
+  # the machine the session is on; the URL's host, if it has one, is ignored.
+  # Any other is opened as iTerm would (in the background for Option-click).
+  if [[ $url != file://* ]]; then
+    log "link $url"
+    if [[ $bg == 1 ]]; then open -g -- "$url"; else open -- "$url"; fi
+    exit
+  fi
+  local p=${url#file://} frag=
+  p=/${p#*/}
+  [[ $p == *'#'* ]] && frag=${p#*'#'} p=${p%%'#'*}
+  p=${p%%'?'*}
+  raw=$(printf '%b' "${p//\%/\\x}")    # undo the URL's %-escapes
+  [[ $frag =~ '^L?([0-9]+)' ]] && line=$match[1]
+  token=$raw
+else
+  # A URL, as iTerm's smart selection found it (it keeps parentheses and the
+  # like that the path rules below would cut).
+  if [[ $raw =~ '^[A-Za-z][A-Za-z0-9+.-]*://' && $raw != file://* ]]; then
+    log "url $raw"
+    open -- "$raw"
+    exit
+  fi
 
-# The clicked word: the run of characters around the click that can be part of a
-# path, ending at a space, a quote, a bracket or a backtick.
-delim='[][:space:]`"'\''(){}<>|,;]'
-head_part=${before##*${~delim}}
-tail_part=${after%%${~delim}*}
-rest=${after:${#tail_part}}
-token=$head_part$tail_part
-token=${token#@}                      # Claude Code's @path mentions
-token=${token#file://}
-while [[ $token == *[.:!?] ]]; do token=${token%?}; done
+  # The clicked word: the run of characters around the click that can be part
+  # of a path, ending at a space, a quote, a bracket or a backtick.
+  delim='[][:space:]`"'\''(){}<>|,;]'
+  head_part=${before##*${~delim}}
+  tail_part=${after%%${~delim}*}
+  rest=${after:${#tail_part}}
+  token=$head_part$tail_part
+  token=${token#@}                      # Claude Code's @path mentions
+  token=${token#file://}
+  while [[ $token == *[.:!?] ]]; do token=${token%?}; done
+fi
 
 # Split off a line and column: path:12, path:12:5, path:12-20, path#L12.
 # Returns the path in REPLY and sets line and col when there are some.
-local line= col=
 split_line() {
   local s=$1
   if [[ $s =~ '^(.+)#L([0-9]+)(-L?[0-9]+)?$' ]]; then
