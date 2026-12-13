@@ -12,6 +12,12 @@ Use Pacific Time whenever quoting times to Will, not UTC, and mark them PT (for 
 - For keys, tokens, long strings and multi-line commands, don't print them for Will to select; copying from the terminal introduces line breaks. Write the text to a descriptively named temp file and give Will a one-line command he can paste to get it again.
 - For other text meant to be pasted, don't use `>` or other special formatting, which renders with box characters. Put `---` before and after it.
 
+## Math in replies
+- In the terminal, display equations in your replies render as images (the typst-math mod, `claude/typst-math` in the dotfiles). Write each displayed equation as `$$ ... $$` on its own line in **Typst** math syntax, not LaTeX, for example `$$ integral_0^1 x^2 dif x = 1/3 $$`. LaTeX doesn't compile; Will then sees the source and an error.
+- Typst math has no backslashes or braces: `a/b` for fractions; parentheses group scripts (`x_(i j)`, `sum_(i=1)^n`); symbols and functions by name (`alpha`, `Phi`, `dif x`, `bold(v)`, `cal(L)`, `mat(1, 2; 3, 4)`, `cases(1 "if" x > 0, 0 "otherwise")`). Separate single-letter variables with spaces, since `xy` is read as one unknown name, and put words in quotes.
+- For math inside a sentence, use plain Unicode (x², αᵢ, ∑, ≤); a `$$` block always breaks onto its own line.
+- Only replies render. In files, commit messages and documents, write math as the format needs (LaTeX in `.tex` files and Markdown). Any `$$ ... $$` outside code counts as an equation, so put a literal `$$`, such as the shell's process ID, in backticks.
+
 ## To-dos
 - Will's to-dos live in one Workflowy bullet, `Tasks` ("wf" means Workflowy). When he asks to add, review or tick off a to-do, use the `todos` skill. When something that would go on a calendar or planner comes up, offer in one line to add it; the skill says what qualifies. Don't add to-dos he hasn't agreed to.
 

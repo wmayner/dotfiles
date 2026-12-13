@@ -1,0 +1,12 @@
+{
+  "name": "typst-math",
+  "version": "0.2.0",
+  "description": "Renders $$...$$ Typst math in Claude's replies as pixel-exact images (kitty graphics protocol: kitty, Ghostty)",
+  "userConfig": {
+    "typstPath": { "type": "string", "title": "Typst executable", "description": "Path or name of the typst binary", "default": "typst" },
+    "color": { "type": "string", "title": "Math color", "description": "Equation color", "default": "#3c3836" },
+    "scale": { "type": "number", "title": "Math size", "description": "1 = normal; 1.2 = 20% larger", "default": 1 },
+    "cellWidthPx": { "type": "number", "title": "Cell width (px)", "description": "Terminal cell width in pixels: printf '\\e[16t'; IFS=';' read -rs -t 1 -d t _ h w && echo $w in a bash or zsh shell reports it", "default": 14 },
+    "cellHeightPx": { "type": "number", "title": "Cell height (px)", "description": "Terminal cell height in pixels: printf '\\e[16t'; IFS=';' read -rs -t 1 -d t _ h w && echo $h in a bash or zsh shell reports it", "default": 34 }
+  }
+}

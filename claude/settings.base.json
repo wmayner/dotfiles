@@ -57,5 +57,14 @@
     "anthropic-skills:docx": "off",
     "anthropic-skills:pptx": "off",
     "anthropic-skills:xlsx": "off"
+  },
+  "pluginConfigs": {
+    "typst-math": {
+      "options": {
+        "color": "#cdd6f4",
+        "cellWidthPx": 20,
+        "cellHeightPx": 41
+      }
+    }
   }
 }

@@ -1,0 +1,2 @@
+Copied from https://git.sr.ht/~after_egypt/typst-math at commit f5981e02b9b51942ef0b6632776d166b075f9d5b (public domain).
+To update, copy the new files over this folder and review hooks/register.tsx first: it runs inside Claude Code.
