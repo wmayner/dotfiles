@@ -64,7 +64,12 @@ fi
 
 # uv: primary Python tooling
 if command -v uv >/dev/null 2>&1; then
-  uv self update || fail uv
+  # A uv from pixi was updated by `pixi global update` above, and refuses to
+  # update itself.
+  case "$(command -v uv)" in
+    "$HOME"/.pixi/*) ;;
+    *) uv self update || fail uv ;;
+  esac
   uv tool upgrade --all || fail 'uv tools'
   uv python upgrade || fail 'uv python'
 fi
@@ -97,7 +102,9 @@ if command -v claude >/dev/null 2>&1; then
     fi
   }
   claude_git claude plugin marketplace update || fail 'claude marketplaces'
-  for p in $(claude plugin list --json | jq -r '.[] | select(.scope == "user") | .id | select(endswith("@skills-dir") | not)'); do
+  # Builtin plugins come inside Claude Code, which `claude update` updates;
+  # `claude plugin update` reports them as not found.
+  for p in $(claude plugin list --json | jq -r '.[] | select(.scope == "user") | .id | select((endswith("@skills-dir") or endswith("@builtin")) | not)'); do
     claude_git claude plugin update "$p" || fail "claude plugin $p"
   done
 fi
