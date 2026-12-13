@@ -81,11 +81,24 @@ if command -v claude >/dev/null 2>&1; then
   # Mods added to claude/ and changes to the shared settings
   sh "$DOTFILES/claude/link.sh" || fail 'claude config'
   claude update || fail claude
-  # Marketplaces and plugins are git clones of public GitHub repos; skip the
-  # global config for the same reason as the dotfiles fetch above.
-  GIT_CONFIG_GLOBAL=/dev/null claude plugin marketplace update || fail 'claude marketplaces'
+  # Marketplaces and plugins are git clones of GitHub repos; skip the global
+  # config for the same reason as the dotfiles fetch above. The private
+  # marketplace needs credentials, and claude runs git with prompts off, so
+  # give git gh's, as for the private dotfiles. They go in git's environment
+  # config (GIT_CONFIG_COUNT) because claude, not this script, runs git.
+  claude_git() {
+    if command -v gh >/dev/null 2>&1; then
+      GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_COUNT=2 \
+        GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0= \
+        GIT_CONFIG_KEY_1=credential.helper GIT_CONFIG_VALUE_1='!gh auth git-credential' \
+        "$@"
+    else
+      GIT_CONFIG_GLOBAL=/dev/null "$@"
+    fi
+  }
+  claude_git claude plugin marketplace update || fail 'claude marketplaces'
   for p in $(claude plugin list --json | jq -r '.[] | select(.scope == "user") | .id | select(endswith("@skills-dir") | not)'); do
-    GIT_CONFIG_GLOBAL=/dev/null claude plugin update "$p" || fail "claude plugin $p"
+    claude_git claude plugin update "$p" || fail "claude plugin $p"
   done
 fi
 
