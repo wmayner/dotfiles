@@ -71,7 +71,11 @@ if command -v uv >/dev/null 2>&1; then
     *) uv self update || fail uv ;;
   esac
   uv tool upgrade --all || fail 'uv tools'
-  uv python upgrade || fail 'uv python'
+  # Reinstalling Python in place under running jobs empties its folder on a network file system (open files can't
+  # be deleted), which breaks every venv on it; there, upgrade by hand: install beside, re-sync venvs, remove the old.
+  if [ "$(uname -s)" != Linux ] || [ "$(stat -f -c %T "$(uv python dir)" 2>/dev/null)" != nfs ]; then
+    uv python upgrade || fail 'uv python'
+  fi
 fi
 
 # Global npm packages
