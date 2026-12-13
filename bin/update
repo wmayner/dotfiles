@@ -45,6 +45,8 @@ elif command -v pixi >/dev/null 2>&1; then
   # No-root machines (the MATS nodes; see remote/bootstrap-noroot.sh): there is
   # no sudo, and the command-line tools come from conda-forge through pixi.
   pixi global update || fail pixi
+  # Added to bootstrap-noroot.sh after these machines were set up.
+  command -v typst >/dev/null 2>&1 || pixi global install -q typst >/dev/null || fail typst
   # Keep zsh's function directories from being group-writable (see remote/bootstrap-noroot.sh).
   if [ -d "$HOME/.pixi/envs/zsh/share/zsh" ]; then
     chmod -R go-w "$HOME/.pixi/envs/zsh/share/zsh" || fail 'zsh permissions'

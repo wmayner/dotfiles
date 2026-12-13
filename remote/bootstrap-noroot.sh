@@ -23,7 +23,8 @@ fi
 command -v pixi >/dev/null || curl -fsSL https://pixi.sh/install.sh | PIXI_NO_PATH_UPDATE=1 bash
 # One at a time, so a package missing from conda-forge does not block the rest.
 # git: the shared gitconfig needs a newer git than Ubuntu 22.04 ships (zdiff3).
-for pkg in zsh starship fzf ripgrep fd-find bat eza atuin zoxide direnv jq nvim colordiff tmux nodejs git-delta git; do
+# typst: the typst-math Claude Code mod renders equations in replies with it.
+for pkg in zsh starship fzf ripgrep fd-find bat eza atuin zoxide direnv jq nvim colordiff tmux nodejs git-delta git typst; do
   pixi global install -q "$pkg" >/dev/null || say "could not install $pkg"
 done
 # pixi creates directories with the shell's umask. Where the umask is 002 and

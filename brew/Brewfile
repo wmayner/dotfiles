@@ -53,6 +53,7 @@ brew "texlive"
 brew "tmux"
 brew "trash"
 brew "tree"
+brew "typst"        # the typst-math Claude Code mod renders equations in replies with it
 brew "watch"
 brew "wget"
 brew "zoxide"
