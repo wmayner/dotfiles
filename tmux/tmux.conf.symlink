@@ -126,6 +126,16 @@ set -g focus-events on
 # Let programs inside tmux (claude-history, vim over ssh) set the Mac clipboard
 # with OSC 52; the default, external, drops their requests.
 set -s set-clipboard on
+# On the remote machines, where remote/xclip stands in for xclip, ctrl+v in a
+# codex pane pastes the Mac's clipboard image (see remote/codex-paste-image).
+# Other panes, and every pane on the Mac, get ctrl+v unchanged.
+if-shell '[ ~/.local/bin/xclip -ef ~/dotfiles/remote/xclip ]' {
+  bind-key -n C-v if-shell -F '#{==:#{pane_current_command},codex}' {
+    run-shell '~/dotfiles/remote/codex-paste-image "#{pane_id}"'
+  } {
+    send-keys C-v
+  }
+}
 
 # Powerline status bar
 # Skipped where powerline is not installed (remote boxes), so this file can be

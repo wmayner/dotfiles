@@ -1,0 +1,22 @@
+#!/bin/sh
+#
+# What ctrl+v does in a codex pane on the remote machines (bound in tmux.conf).
+# Codex on Linux reads clipboard images only from an X server, which these
+# machines don't have, so it can't use remote/xclip the way Claude Code and agy
+# do. But when a path to an image file is pasted, codex attaches that image. So
+# this saves the Mac's clipboard image (through remote/xclip) to a file and
+# pastes the file's path into the pane as a bracketed paste. With no image on
+# the clipboard, ctrl+v goes on to codex unchanged.
+pane=$1
+dir=$HOME/.cache/codex-paste
+mkdir -p "$dir"
+# Codex copies the image as soon as it attaches it, so old files can go.
+find "$dir" -name '*.png' -mtime +1 -delete 2>/dev/null
+f=$dir/clipboard-$(date +%Y%m%d-%H%M%S)-$$.png
+if "$HOME/.local/bin/xclip" -selection clipboard -t image/png -o >"$f" 2>/dev/null && [ -s "$f" ]; then
+  tmux set-buffer -b codex-paste -- "$f"
+  tmux paste-buffer -p -d -b codex-paste -t "$pane"
+else
+  rm -f "$f"
+  tmux send-keys -t "$pane" C-v
+fi
