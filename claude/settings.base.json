@@ -59,7 +59,7 @@
     "anthropic-skills:xlsx": "off"
   },
   "pluginConfigs": {
-    "typst-math": {
+    "typst-math@skills-dir": {
       "options": {
         "color": "#cdd6f4",
         "cellWidthPx": 20,
