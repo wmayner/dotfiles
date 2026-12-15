@@ -423,6 +423,7 @@ xn() {
   CODEX_HOME=$dir codex "$@"
 }
 x2() { xn 2 "$@"; }
+x3() { xn 3 "$@"; }
 # Antigravity CLI (agy), for the Google AI Pro plan. Each session gets Vim editing
 # that opens in Insert mode, where Enter sends, as in Claude Code's Vim mode. It is
 # passed with --settings, not saved in settings.json, which on tononi-1 the Gemini
