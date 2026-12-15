@@ -32,6 +32,11 @@ if [ -d "$PRIVATE/.git" ]; then
     || fail 'private dotfiles'
   sh "$PRIVATE/install.sh" || fail 'private install'
 fi
+# The private dotfiles' settings for this machine, which zsh loads but cron doesn't:
+# where global npm packages go, for one.
+if [ -f "$PRIVATE/env.sh" ]; then
+  . "$PRIVATE/env.sh"
+fi
 
 # System package manager
 if [ "$(uname -s)" = "Darwin" ]; then
