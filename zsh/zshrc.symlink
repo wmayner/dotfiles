@@ -433,7 +433,9 @@ x3() { xn 3 "$@"; }
 # DISPLAY that names no X server; the commands it runs see that DISPLAY too. And
 # with LC_TERMINAL=iTerm2 it asks iTerm2 for a file upload instead, which tmux
 # blocks, so LC_TERMINAL is left out. Subcommands (agy usage, agy update) run
-# unchanged. The private dotfiles set AGY_BIN where agy is not on PATH.
+# unchanged. The private dotfiles set AGY_BIN where agy is not on PATH, and their zagy
+# gives a longer AGY_SETTINGS.
+AGY_SETTINGS='{"editorMode":"vim","vimInsertFirst":true}'
 agy() {
   local bin=${AGY_BIN:-agy}
   if [[ -n $1 && $1 != -* ]]; then command $bin "$@"; return; fi
@@ -442,7 +444,7 @@ agy() {
     vars=(-u LC_TERMINAL -u LC_TERMINAL_VERSION)
     [[ -z $DISPLAY$WAYLAND_DISPLAY ]] && vars+=(DISPLAY=:no-x-server)
   fi
-  command env $vars $bin --settings '{"editorMode":"vim","vimInsertFirst":true}' "$@"
+  command env $vars $bin --settings "$AGY_SETTINGS" "$@"
 }
 dlrecent() { eza --sort=modified --reverse ~/Downloads/ | head -1 | xargs -I {} echo ~/Downloads/"{}"; }
 
