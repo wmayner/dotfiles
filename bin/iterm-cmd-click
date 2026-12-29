@@ -1,9 +1,12 @@
 #!/bin/zsh
 #
 # Opens what was Cmd-clicked in iTerm2: a file in VS Code at its line, a folder
-# or a non-text file in its default app, a URL in the browser. It also works when
-# the session is an ssh connection: it finds the file on the remote host and
-# opens it there through VS Code's Remote-SSH. Relative paths, such as the
+# or a non-text file in its default app, a URL in the browser. An HTML file
+# opens in Chrome, unless the link gives a line. It also works when the session
+# is an ssh connection: it finds the file on the remote host and opens it there
+# through VS Code's Remote-SSH, or, for HTML, copies it to the Mac and opens the
+# copy in Chrome. Only that one file is copied, so images, styles and scripts it
+# loads from files beside it are missing. Relative paths, such as the
 # src/foo.py:42 links agents print, are looked up in the working directories of
 # the tmux panes on that host, so they work from tmux too.
 #
@@ -218,6 +221,29 @@ fi
 loc=$target${line:+:$line}${col:+:$col}
 log "open${host:+ on $host} $kind $loc"
 
+open_in_chrome() {
+  if [[ $bg == 1 ]]; then open -g -a "Google Chrome" -- "$1"
+  else open -a "Google Chrome" -- "$1"; fi
+}
+html=0
+[[ $kind == f && -z $line && ${target:l} == *.(html|htm) ]] && html=1
+
+# Copy a remote HTML file under ~/Library/Caches, at its path on the host, so a
+# later click on the same file replaces the copy. If that fails, VS Code opens
+# the file below.
+if [[ -n $host && $html == 1 ]]; then
+  copy=$HOME/Library/Caches/iterm-cmd-click/$host${target:a}
+  if mkdir -p -- "${copy:h}" 2>>$logf &&
+      ssh -o BatchMode=yes -o ConnectTimeout=15 $host "cat -- ${(qq)target}" \
+        >"$copy.part" 2>>$logf </dev/null &&
+      mv -f -- "$copy.part" "$copy"; then
+    open_in_chrome "$copy"
+    exit
+  fi
+  rm -f -- "$copy.part"
+  log "copy failed on $host: $target"
+fi
+
 if [[ -n $host ]]; then
   if [[ $kind == d ]]; then
     "$code" --remote "ssh-remote+$host" "$target"
@@ -226,6 +252,8 @@ if [[ -n $host ]]; then
   fi
 elif [[ $kind == d || $(file -b --mime-encoding "$target") == binary ]]; then
   open -- "$target"
+elif [[ $html == 1 ]]; then
+  open_in_chrome "$target"
 else
   "$code" -g "$loc"
 fi
