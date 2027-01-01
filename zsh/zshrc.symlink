@@ -278,6 +278,9 @@ fi
 # (l / ll / lsa are defined with the eza block below, which has a BSD ls fallback)
 # Safe rm
 alias t="trash"
+# Rename the terminal window (inside tmux, the pane, which tmux passes on as the
+# window title). With no arguments, clears the title.
+title() { printf '\e]2;%s\a' "$*"; }
 # Claude Code
 alias c="claude"
 alias cr="claude --resume"
