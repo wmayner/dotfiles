@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Calls macos/update-daily.sh every 15 minutes. That script runs bin/update
-     at most once a day, only while someone is using the Mac and the network
+     until it succeeds once a day (3 tries at most), only while someone is using the Mac and the network
      is up; see its header for why. install.sh links this into
      ~/Library/LaunchAgents. -->
 <plist version="1.0">
